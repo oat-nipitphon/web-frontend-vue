@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="stylesheet" href="/src/assets/main.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vite App</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div>
+      <div class="min-h-screen bg-slate-100 flex items-center justify-center p-6">
+        <div class="bg-white rounded-xl shadow-lg p-8 text-center">
+          <h1 class="text-3xl font-bold text-blue-600">Vue.js + Tailwind CSS</h1>
+
+          <p class="mt-4 text-gray-600">Welcome to my project</p>
+
+          <p class="text-2xl font-bold mt-5">{{ count }}</p>
+
+          <button
+            @click="count++"
+            class="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg"
+          >
+            Click Me
+          </button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
