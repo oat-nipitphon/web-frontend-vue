@@ -1,68 +1,65 @@
-
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
 export const useAlertStore = defineStore('alertStore', () => {
+  const show = ref(false)
+  const type = ref('success')
+  const message = ref('')
+  const duration = ref(5000)
 
-    const show = ref(false)
-    const type = ref('success')
-    const message = ref('')
-    const duration = ref(3000)
+  let timeout = null
 
-    let timeout = null
-
-    const showAlert = (status, text, time = 3000) => {
-
-        // Clear previous timeout
-        if (timeout) {
-            clearTimeout(timeout)
-        }
-
-        type.value = status
-        message.value = text
-        duration.value = time
-        show.value = true
-
-        timeout = setTimeout(() => {
-            closeAlert()
-        }, time)
+  const showAlert = (status, text, time = 5000) => {
+    // Clear previous timeout
+    if (timeout) {
+      clearTimeout(timeout)
     }
 
-    const closeAlert = () => {
-        show.value = false
+    type.value = status
+    message.value = text
+    duration.value = time
+    show.value = true
 
-        if (timeout) {
-            clearTimeout(timeout)
-            timeout = null
-        }
-    }
+    timeout = setTimeout(() => {
+      closeAlert()
+    }, time)
+  }
 
-    const success = (text, time = 3000) => {
-        showAlert('success', text, time)
-    }
+  const closeAlert = () => {
+    show.value = false
 
-    const error = (text, time = 4000) => {
-        showAlert('error', text, time)
+    if (timeout) {
+      clearTimeout(timeout)
+      timeout = null
     }
+  }
 
-    const warning = (text, time = 4000) => {
-        showAlert('warning', text, time)
-    }
+  const success = (text, time = 5000) => {
+    showAlert('success', text, time)
+  }
 
-    const info = (text, time = 3000) => {
-        showAlert('info', text, time)
-    }
+  const error = (text, time = 5000) => {
+    showAlert('error', text, time)
+  }
 
-    return {
-        show,
-        type,
-        message,
-        duration,
-        showAlert,
-        closeAlert,
-        success,
-        error,
-        warning,
-        info,
-    }
+  const warning = (text, time = 5000) => {
+    showAlert('warning', text, time)
+  }
+
+  const info = (text, time = 5000) => {
+    showAlert('info', text, time)
+  }
+
+  return {
+    show,
+    type,
+    message,
+    duration,
+    showAlert,
+    closeAlert,
+    success,
+    error,
+    warning,
+    info,
+  }
 })

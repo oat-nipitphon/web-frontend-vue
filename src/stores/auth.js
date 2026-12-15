@@ -38,34 +38,36 @@ export const useAuthStore = defineStore('authStore', {
       this.errors = {}
 
       try {
-
         const payload = {
-            email: form.email,
-            username: form.username,
-            password: form.password,
-            confirm_password: form.confirmPassword,
-            status_id: form.statusId
-        };
-
-        console.log(payload);
-        return;
-
-        const response = await api.post('/register', payload)
-
-        const resData = response.data
-
-        if (response.status === 201) {
-          this.user = resData.user
-
-          console.log('Register success:', this.user)
-
-          return true;
+          email: form.email,
+          username: form.username,
+          password: form.password,
+          confirm_password: form.confirmPassword,
+          status_id: form.statusId,
         }
 
-        return false;
+        const response = await api.post('/register', payload)
+        const resData = response.data?.user ?? null
+        if (response.status === 201) {
+          this.user = resData ?? null
+          console.log('store register ', this.user)
+          return {
+            success: true,
+            message: response.data?.message,
+            user: this.user ?? null,
+          }
+        }
       } catch (error) {
         console.error('Register error:', error)
-        return false;
+
+        this.errors = error.response?.data?.errors ?? {}
+
+        return {
+          success: false,
+          message: error.response?.data?.message || 'Registration failed.',
+          errors: this.errors,
+          user: null,
+        }
       } finally {
         this.loading = false
       }
@@ -123,7 +125,7 @@ export const useAuthStore = defineStore('authStore', {
         const response = await api.get('/user-status')
         if (response.status === 200) {
           this.userStatus = response.data.userStatus
-          console.log(this.userStatus)
+          console.log('auth store ', this.userStatus)
           return true
         }
       } catch (error) {
