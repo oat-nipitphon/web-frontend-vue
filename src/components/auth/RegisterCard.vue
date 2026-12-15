@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/auth'
@@ -8,28 +8,28 @@ import UserStatusSelect from '@/components/user/UserStatusSelect.vue'
 
 const router = useRouter()
 const alertStore = useAlertStore()
-const { storeRegister, storeUserStatus } = useAuthStore()
-const { userStatus } = storeToRefs(useAuthStore())
+const { storeRegister } = useAuthStore()
+const authStore = useAuthStore();
 
-const form = ref({
+const form = reactive({
   email: '',
   username: '',
   password: '',
-  confirm_password: '',
-  status_id: '',
+  confirmPassword: '',
+  statusId: '',
 })
 
 const emit = defineEmits(['switch-modal', 'close'])
 
 const submitRegister = async () => {
-  console.log('Register:', form.value)
-  alertStore.success(form.value || 'Success')
+  console.log('Register:', form)
+  const result = await authStore.storeRegister(form);
+  if (result) {
+      alertStore.error(result || 'error');
+  }
+  alertStore.success(result || 'success');
 }
 
-onMounted(async () => {
-  await storeUserStatus()
-  console.log(userStatus.value)
-})
 </script>
 
 <template>
@@ -71,7 +71,7 @@ onMounted(async () => {
       <label class="mb-1 block text-sm font-medium"> Confirm Password </label>
 
       <input
-        v-model="form.confirm_password"
+        v-model="form.confirmPassword"
         type="password"
         class="w-full rounded-lg border px-3 py-2"
         placeholder="Confirm password"
@@ -80,7 +80,7 @@ onMounted(async () => {
     <div>
       <label class="mb-1 block text-sm font-medium">Status</label>
       <UserStatusSelect
-        v-model="form.status_id"
+        v-model="form.statusId"
         label="Account Status"
         placeholder="Choose your status"
       />

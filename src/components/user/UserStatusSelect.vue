@@ -50,9 +50,15 @@ const fetchUserStatus = async () => {
 const handleChange = (event) => {
   const value = event.target.value
   const statusId = value === '' ? '' : Number(value)
-
+  const selectedStatus = userStatus.value.find(
+    (status) => status.id === statusId
+  );
+  const statusName = selectedStatus?.name ?? '';
   emit('update:modelValue', statusId)
-  emit('change', statusId)
+  emit('change', {
+    id: statusId,
+    name: statusName
+  })
 }
 
 onMounted(() => {
