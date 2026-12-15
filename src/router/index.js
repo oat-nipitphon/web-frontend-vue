@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -13,7 +14,23 @@ const router = createRouter({
       name: 'home',
       component: () => import('@/views/homeView.vue'),
     },
+    {
+      path: '/page-not-found',
+      name: 'page-not-found',
+      component: () => import('@/views/PageNotFoundView.vue'),
+    },
   ],
-})
+});
+
+router.beforeEach(async (to, form) => {
+  const authStore = useAuthStore();
+  await authStore.storeAuth();
+  if (!authStore.user && to.meta.auth) {
+    return { name: 'index' };
+  }
+  if (authStore.user && to.meta.guest) {
+    return { name: 'home' };
+  }
+});
 
 export default router
