@@ -20,11 +20,11 @@ export const useAuthStore = defineStore('authStore', {
             Authorization: `Bearer ${this.authToken}`,
           },
         })
+        const resData = response.data;
         if (response.status === 200) {
-          this.user = response.data?.user
-          return true
+          console.log('store auth ', resData);
         }
-        console.log('store auth false ', response)
+
       } catch (error) {
         console.error(error)
         return false

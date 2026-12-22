@@ -1,5 +1,7 @@
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 
 const form = ref({
   email: '',
@@ -8,9 +10,9 @@ const form = ref({
 
 const emit = defineEmits(['switch-modal', 'close'])
 
-const submitLogin = () => {
+const submitLogin = async () => {
   console.log('Login:', form.value)
-
+  
   // Connect Login API here
 }
 </script>
