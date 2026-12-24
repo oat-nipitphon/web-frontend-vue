@@ -13,6 +13,7 @@ const router = createRouter({
       path: '/home',
       name: 'home',
       component: () => import('@/views/homeView.vue'),
+      meta: { auth: true }
     },
     {
       path: '/page-not-found',

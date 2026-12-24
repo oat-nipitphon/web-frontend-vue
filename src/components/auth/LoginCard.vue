@@ -1,29 +1,56 @@
 <script setup>
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
-
-const form = ref({
-  email: '',
+import Swal from 'sweetalert2'
+const authStore = useAuthStore()
+const { storeLogin } = authStore
+const router = useRouter()
+const form = reactive({
+  emailUsername: '',
   password: '',
 })
 
 const emit = defineEmits(['switch-modal', 'close'])
 
 const submitLogin = async () => {
-  console.log('Login:', form.value)
-  
-  // Connect Login API here
+  try {
+    const payload = {
+      emailUsername: form.emailUsername,
+      password: form.password,
+    }
+    const result = await storeLogin(payload)
+    console.log(result)
+    if (!result.success) {
+      Swal.fire({
+        title: 'Login false!',
+        text: 'You check username email or password align.',
+        icon: 'error',
+      })
+      return
+    }
+    Swal.fire({
+      title: 'Login success.',
+      text: 'welcome to my world.',
+      icon: 'success',
+    })
+    router.push({
+      name: 'home',
+    })
+    return
+  } catch (error) {
+    console.error('function login error ', error)
+  }
 }
 </script>
 
 <template>
-  <form @submit.prevent="submitLogin" class="space-y-4">
+  <form @submit.prevent="submitLogin()" class="space-y-4">
     <div>
       <label class="mb-1 block text-sm font-medium"> Email or Username </label>
 
       <input
-        v-model="form.email"
+        v-model="form.emailUsername"
         type="text"
         placeholder="Enter email or username"
         class="w-full rounded-lg border px-3 py-2 outline-none focus:border-blue-500"

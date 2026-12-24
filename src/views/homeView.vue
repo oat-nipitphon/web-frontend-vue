@@ -1,5 +1,17 @@
 <script setup>
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/authStore'
+import api from '@/services/api'
+const router = useRouter()
+const { storeLogout } = useAuthStore()
+const onLogout = async () => {
+  const result = await storeLogout();  
+  if (!result.success) return;
+  router.push({
+    name: 'index'
+  });
+  return;
+}
 </script>
 
 <template>
@@ -8,8 +20,8 @@ import { RouterLink } from 'vue-router'
 
     <p class="mt-3 text-gray-600">Welcome to Home Page</p>
 
-    <RouterLink to="/" class="mt-5 px-6 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-800">
-      Back to Index
-    </RouterLink>
+    <button @click="onLogout" class="mt-5 px-6 py-2 bg-red-700 text-white rounded-lg hover:bg-red-800">
+      Logout
+    </button>
   </div>
 </template>
