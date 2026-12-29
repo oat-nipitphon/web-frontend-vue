@@ -8,18 +8,32 @@ import {
   MenuItem,
   MenuItems,
 } from '@headlessui/vue'
-
+import { useRouter } from 'vue-router'
+import { useAuthStore } from "@/stores/authStore";
+const authStore = useAuthStore();
+const router = useRouter();
 const navigation = [
-  { name: 'Dashboard', href: '#', current: true },
-  { name: 'Team', href: '#', current: false },
-  { name: 'Projects', href: '#', current: false },
-  { name: 'Calendar', href: '#', current: false },
+  { name: 'Home', href: 'home', current: true },
+  { name: 'Reward', href: 'reward', current: false },
+  { name: 'Profile', href: 'profile', current: false },
 ]
+
+const onLogout = async () => {
+    try {
+        await authStore.storeLogout()
+        router.push({
+            name: 'index'
+        });
+    } catch (error) {
+        console.error(error);
+    }
+}
+
 </script>
 <template>
   <Disclosure
     as="nav"
-    class="relative bg-gray-800/50 after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-white/10"
+    class="relative bg-gray-800 after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-white/10"
     v-slot="{ open }"
   >
     <div class="mx-auto max-w-7xl px-2 sm:px-6 lg:px-8">
@@ -31,8 +45,8 @@ const navigation = [
           >
             <span class="absolute -inset-0.5"></span>
             <span class="sr-only">Open Menu</span>
-            <Bars3Icon v-if="!open" class="block size-6" aria-hidden="true" />
-            <XMarkIcon v-else class="block size-6" aria-hidden="true" />
+            <img src="" alt="Image Profile" v-if="!open" class="block size-6" aria-hidden="true">
+            <img v-else class="block size-6" aria-hidden="true" />
           </DisclosureButton>
         </div>
         <div class="flex flex-1 items-center justify-center sm:items-stretch sm:justify-start">
@@ -70,7 +84,7 @@ const navigation = [
           >
             <span class="absolute -inset-1.5"></span>
             <span class="sr-only">Notifications</span>
-            <BellIcon class="size-6" aria-hidden="true" />
+            <img class="size-6" aria-hidden="true" />
           </button>
 
           <!-- Profile dropdown -->
@@ -119,7 +133,7 @@ const navigation = [
                   >
                 </MenuItem>
                 <MenuItem v-slot="{ active }">
-                  <a
+                  <a @click="onLogout"
                     href="#"
                     :class="[
                       active ? 'bg-white/5 outline-hidden' : '',
