@@ -7,38 +7,34 @@ export const useAuthStore = defineStore('authStore', {
     authToken: null,
 
     user: null,
+    userId: null,
     userStatus: null,
     profile: null,
   }),
   actions: {
+
+    // ****************** Session Auth ********************
     async storeAuth() {
       this.loading = true
       try {
         const token = localStorage.getItem('token')
-        if (!token) {
-          console.log('token false', token)
-        }
+        if (!token) return;
         const response = await api.get('/user', {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         })
         const resData = response.data
-        console.log('store auth res data ', resData)
         if (response.status === 200) {
           this.user = resData.user
-          console.log('store auth success', this.user, resData)
+          // this.userId = resData.userId
           return {
             success: true,
             user: this.user,
+            // userId: this.userId
           }
         }
-        this.user = null
-        console.log('store auth success', this.user, response)
-        return {
-          success: false,
-          user: this.user,
-        }
+
       } catch (error) {
         console.error(error)
       }

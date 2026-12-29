@@ -1,19 +1,20 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
-
+import IndexView from '@/views/IndexView.vue'
+import HomeView from '@/views/HomeView.vue'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/',
       name: 'index',
-      component: () => import('@/views/indexView.vue'),
+      component: () => IndexView,
     },
     {
       path: '/home',
       name: 'home',
-      component: () => import('@/views/homeView.vue'),
-      meta: { auth: true }
+      component: () => HomeView,
+      meta: { auth: true },
     },
     {
       path: '/page-not-found',
@@ -21,17 +22,17 @@ const router = createRouter({
       component: () => import('@/views/PageNotFoundView.vue'),
     },
   ],
-});
+})
 
 router.beforeEach(async (to, form) => {
-  const authStore = useAuthStore();
-  await authStore.storeAuth();
+  const authStore = useAuthStore()
+  await authStore.storeAuth()
   if (!authStore.user && to.meta.auth) {
-    return { name: 'index' };
+    return { name: 'index' }
   }
   if (authStore.user && to.meta.guest) {
-    return { name: 'home' };
+    return { name: 'home' }
   }
-});
+})
 
 export default router
