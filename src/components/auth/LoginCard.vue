@@ -20,7 +20,6 @@ const submitLogin = async () => {
       password: form.password,
     }
     const result = await storeLogin(payload)
-    console.log(result)
     if (!result.success) {
       Swal.fire({
         title: 'Login false!',
@@ -33,6 +32,7 @@ const submitLogin = async () => {
       title: 'Login success.',
       text: 'welcome to my world.',
       icon: 'success',
+      timer: 1500,
     })
     router.push({
       name: 'home',
