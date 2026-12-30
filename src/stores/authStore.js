@@ -7,29 +7,36 @@ export const useAuthStore = defineStore('authStore', {
     authToken: null,
 
     user: null,
+    userId: null,
     userStatus: null,
     profile: null,
   }),
   actions: {
+
+    // ****************** Session Auth ********************
     async storeAuth() {
       this.loading = true
-      if (!localStorage.getItem('token', this.authToken)) return false
       try {
+        const token = localStorage.getItem('token')
+        if (!token) return;
         const response = await api.get('/user', {
           headers: {
-            Authorization: `Bearer ${this.authToken}`,
+            Authorization: `Bearer ${token}`,
           },
         })
-        const resData = response.data;
+        const resData = response.data
         if (response.status === 200) {
-          console.log('store auth ', resData);
+          this.user = resData.user
+          // this.userId = resData.userId
+          return {
+            success: true,
+            user: this.user,
+            // userId: this.userId
+          }
         }
 
       } catch (error) {
         console.error(error)
-        return false
-      } finally {
-        this.loading = false
       }
     },
 
@@ -73,20 +80,20 @@ export const useAuthStore = defineStore('authStore', {
       }
     },
 
-    async storeLogin(formData) {
+    async storeLogin(payload) {
       this.loading = true
       try {
-        for (const [key, value] of formData.entries()) {
-          console.log(`login form data ${key}`, value)
-        }
-        const response = await api.post('/login', formData)
+        const response = await api.post('/login', payload)
         const resData = response.data
         if (response.status === 200) {
-          this.authToken = localStorage.setItem('token', resData.token)
-          console.log('success ', resData.user, this.authToken)
-          return true
+          this.user = resData.user
+          localStorage.setItem('token', resData.token)
+          return {
+            success: true,
+            user: this.user,
+            token: resData.token,
+          }
         }
-        console.log('false ', response)
       } catch (error) {
         console.error(error)
         return false
@@ -94,38 +101,64 @@ export const useAuthStore = defineStore('authStore', {
         this.loading = false
       }
     },
+
     async storeLogout() {
       this.loading = true
+
       try {
-        const response = await api.post('/logout', {
-          headers: {
-            Authorization: `Bearer ${this.authToken}`,
-          },
-        })
-        if (response.status === 200) {
-          const token = localStorage.removeItem(this.authToken)
-          this.user = response.data.user
+        const token = localStorage.getItem('token')
+
+        if (!token) {
+          this.user = null
           this.profile = null
           this.wallet = null
-          this.authToen = token
-          console.log('success', token, this.authToken, this.user)
-          return true
+          return false
         }
-        console.log('false ', response)
+
+        const response = await api.post(
+          '/logout',
+          {},
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        )
+
+        if (response.status === 200) {
+          // Remove Authentication Token
+          localStorage.removeItem('token')
+
+          // Reset Pinia State
+          this.user = null
+          this.profile = null
+          this.wallet = null
+
+          
+
+          return {
+            success: true,
+          }
+        }
+
+        return {
+          success: false
+        }
       } catch (error) {
-        console.error(error)
+        console.error('Logout error:', error.response?.data || error)
+
         return false
       } finally {
         this.loading = false
       }
     },
+
     async storeUserStatus() {
       this.loading = true
       try {
         const response = await api.get('/user-status')
         if (response.status === 200) {
           this.userStatus = response.data.userStatus
-          console.log('auth store ', this.userStatus)
           return true
         }
       } catch (error) {
