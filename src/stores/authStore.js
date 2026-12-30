@@ -12,31 +12,37 @@ export const useAuthStore = defineStore('authStore', {
     profile: null,
   }),
   actions: {
-
     // ****************** Session Auth ********************
     async storeAuth() {
       this.loading = true
       try {
         const token = localStorage.getItem('token')
-        if (!token) return;
+        if (!token) {
+          return {
+            success: false,
+            user: null,
+          }
+        }
         const response = await api.get('/user', {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         })
-        const resData = response.data
         if (response.status === 200) {
-          this.user = resData.user
-          // this.userId = resData.userId
+          this.user = response.data.user
           return {
             success: true,
             user: this.user,
-            // userId: this.userId
           }
         }
-
       } catch (error) {
-        console.error(error)
+        console.error('storeAuth ', error)
+        return {
+          success: false,
+          user: null,
+        }
+      } finally {
+        this.loading = false
       }
     },
 
@@ -134,15 +140,13 @@ export const useAuthStore = defineStore('authStore', {
           this.profile = null
           this.wallet = null
 
-          
-
           return {
             success: true,
           }
         }
 
         return {
-          success: false
+          success: false,
         }
       } catch (error) {
         console.error('Logout error:', error.response?.data || error)
