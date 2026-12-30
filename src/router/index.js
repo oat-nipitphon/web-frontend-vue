@@ -2,7 +2,6 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 
 import IndexView from '@/views/IndexView.vue'
-
 import HomeView from '@/views/Member/HomeView.vue'
 
 import DashboardManagerView from '@/views/Manager/DashboardManagerView.vue'
@@ -22,7 +21,7 @@ const router = createRouter({
       meta: { auth: true },
       children: [
         {
-          path: '/home',
+          path: 'home',
           name: 'home',
           component: HomeView,
         },

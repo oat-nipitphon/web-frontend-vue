@@ -8,7 +8,7 @@ export const usePostStore = defineStore('postStore', {
     loading: false,
   }),
   actions: {
-    async storeGetPosts() {
+    async storePosts() {
       this.loading = true
       try {
         const response = await api.get('/posts', {
@@ -16,16 +16,18 @@ export const usePostStore = defineStore('postStore', {
             Authorization: `Bearer ${localStorage.getItem('token')}`,
           },
         })
-
-        const resData = response.data
         if (response.status === 200) {
-          this.posts = resData.posts
-          console.log('store get post success', this.posts)
-          return true
+          this.posts = response.data.posts
+          console.log('store posts ', this.posts)
+          return {
+            success: true,
+          }
         }
       } catch (error) {
-        console.error('store get posts error', error)
-        return false
+        console.error('storePosts ', error)
+        return {
+          success: false,
+        }
       } finally {
         this.loading = false
       }

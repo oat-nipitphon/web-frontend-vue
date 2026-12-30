@@ -9,9 +9,14 @@ import {
   MenuItems,
 } from '@headlessui/vue'
 import { useRouter } from 'vue-router'
+import { storeToRefs } from 'pinia';
 import { useAuthStore } from "@/stores/authStore";
-const authStore = useAuthStore();
+import { onMounted } from 'vue';
+
 const router = useRouter();
+
+const authStore = useAuthStore();
+
 const navigation = [
   { name: 'Home', href: 'home', current: true },
   { name: 'Reward', href: 'reward', current: false },
@@ -168,4 +173,7 @@ const onLogout = async () => {
       </div>
     </DisclosurePanel>
   </Disclosure>
+  <div class="w-full">
+    <RouterView />
+  </div>
 </template>
