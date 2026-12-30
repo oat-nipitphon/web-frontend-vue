@@ -11,6 +11,7 @@
     <!-- Menu -->
     <nav class="p-4 space-y-2">
       <ManagerSidebarLink to="home" label="Home" />
+      <ManagerSidebarLink to="managerReward" label="Reward" />
     </nav>
 
     <!-- Footer -->

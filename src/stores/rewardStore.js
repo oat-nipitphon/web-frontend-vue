@@ -2,12 +2,12 @@ import { defineStore } from 'pinia'
 import api from '@/services/api'
 export const useRewardStore = defineStore('rewardStore', {
     state: () => ({
-        rewards: null,
+        rewards: [],
         loading: false,
         errors: {}
     }),
     actions: {
-        async storeGetReward () {
+        async storeGetRewards () {
             try {
                 const response = await api.get('/manager/reward', {
                     headers: {
