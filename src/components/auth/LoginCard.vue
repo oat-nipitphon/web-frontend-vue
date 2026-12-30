@@ -15,11 +15,14 @@ const emit = defineEmits(['switch-modal', 'close'])
 
 const submitLogin = async () => {
   try {
+
     const payload = {
       emailUsername: form.emailUsername,
       password: form.password,
     }
+
     const result = await storeLogin(payload)
+
     if (!result.success) {
       Swal.fire({
         title: 'Login false!',
@@ -28,16 +31,35 @@ const submitLogin = async () => {
       })
       return
     }
+
     Swal.fire({
       title: 'Login success.',
-      text: 'welcome to my world.',
+      text: 'Welcome to my world.',
       icon: 'success',
       timer: 1500,
     })
-    router.push({
-      name: 'home',
-    })
-    return
+
+    // ตรวจสอบสิทธิ์
+    if (Number(result.user.status_id) === 1) {
+
+      await router.push({
+        name: 'managerDashboard',
+      })
+
+    } else if (Number(result.user.status_id) === 2) {
+
+      await router.push({
+        name: 'home',
+      })
+
+    } else {
+
+      await router.push({
+        name: 'index',
+      })
+
+    }
+
   } catch (error) {
     console.error('function login error ', error)
   }
