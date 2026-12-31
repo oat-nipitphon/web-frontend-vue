@@ -4,6 +4,10 @@ import { useAuthStore } from '@/stores/authStore'
 import IndexView from '@/views/IndexView.vue'
 import HomeView from '@/views/Member/HomeView.vue'
 
+import PostCreateView from '@/views/Posts/PostCreateView.vue'
+import PostEditView from '@/views/Posts/PostEditView.vue'
+import PostDetailView from '@/views/Posts/PostDetailView.vue'
+
 import DashboardManagerView from '@/views/Manager/DashboardManagerView.vue'
 import RewardManagerView from '@/views/Manager/RewardManagerView.vue'
 
@@ -24,6 +28,21 @@ const router = createRouter({
           path: 'home',
           name: 'home',
           component: HomeView,
+        },
+        {
+          path: 'post/create',
+          name: 'post.create',
+          component: PostCreateView
+        },
+        {
+          path: 'post/edit/:id',
+          name: 'post.edit',
+          component: PostEditView
+        },
+        {
+          path: 'post/detail/:id',
+          name: 'post.detail',
+          component: PostDetailView
         },
       ],
     },
