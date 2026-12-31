@@ -1,15 +1,14 @@
 <script setup>
 defineProps({
   id: { type: String, required: true },
-  label: { type: String, default: "" },
-  placeholder: { type: String, default: "" },
+  label: { type: String, default: '' },
+  placeholder: { type: String, default: '' },
   modelValue: [String, Number],
-  rows: { type: Number, required: ''},
-  cols: { type: Number, required: ''},
+  rows: { type: Number, required: '' },
+  cols: { type: Number, required: '' },
+})
 
-});
-
-defineEmits(["update:modelValue", "blur"]);
+defineEmits(['update:modelValue', 'blur'])
 </script>
 
 <template>
@@ -21,7 +20,7 @@ defineEmits(["update:modelValue", "blur"]);
       :id="id"
       :placeholder="placeholder"
       class="w-full p-2 border border-gray-300 rounded"
-      :rows="rows" 
+      :rows="rows"
       :cols="cols"
       :value="modelValue"
       @input="$emit('update:modelValue', $event.target.value)"

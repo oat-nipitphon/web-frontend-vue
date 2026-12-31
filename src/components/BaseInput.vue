@@ -18,12 +18,16 @@
 <script setup>
 defineProps({
   id: { type: String, required: true },
-  class: { type: String, default: "bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" },
-  label: { type: String, default: "" },
-  type: { type: String, default: "text" },
-  placeholder: { type: String, default: "" },
+  class: {
+    type: String,
+    default:
+      'bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5',
+  },
+  label: { type: String, default: '' },
+  type: { type: String, default: 'text' },
+  placeholder: { type: String, default: '' },
   modelValue: [String, Number],
-});
+})
 
-defineEmits(["update:modelValue", "blur"]);
+defineEmits(['update:modelValue', 'blur'])
 </script>

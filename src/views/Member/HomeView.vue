@@ -4,7 +4,9 @@ import { RouterLink, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/authStore'
 import { usePostStore } from '@/stores/postStore'
+
 import api from '@/services/api'
+import PostPreviewCard from '@/components/posts/PostPreviewCard.vue'
 
 const router = useRouter()
 
@@ -32,27 +34,8 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-100 flex flex-col items-center justify-center">
-    <h1 class="text-3xl font-bold mt-3 text-gray-600">Welcome to Home Page</h1>
-    <div
-      :class="[
-        'flex justify-center items-center-safe',
-        posts?.length ? 'font-medium text-2xl m-auto' : 'bg-red-600',
-      ]"
-    >
-      <template v-if="posts?.length">
-        <p v-for="post in posts" :key="post.id">
-          {{ post?.title }}
-          <img
-            v-for="image in post?.postImage"
-            :key="image.id"
-            :src="`data:image/jpeg;base64,${image?.imageData}`"
-            class="w-full h-40 object-cover rounded-lg"
-            alt="Post Image"
-          />
-        </p>
-      </template>
-      <p v-else class="m-auto font-bold text-5xl">Post Not Found.</p>
-    </div>
+  <div class="w-11/12 grid grid-cols-3">
+    <PostPreviewCard :posts="posts" v-if="posts" />
+    <p v-else class="m-auto font-bold text-5xl">Post Not Found.</p>
   </div>
 </template>

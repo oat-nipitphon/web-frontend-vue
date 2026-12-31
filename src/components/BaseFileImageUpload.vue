@@ -1,4 +1,3 @@
-
 <script setup>
 import { reactive, ref, onBeforeUnmount } from 'vue'
 
@@ -57,14 +56,12 @@ const openFileInput = () => {
 
 // ============== Upload Image Request API ===================== //
 const onImageUpload = async () => {
-
   if (!form.imageFile) {
     errorMessage.value = 'Please choose an image first.'
     return
   }
 
   try {
-
     isUploading.value = true
     errorMessage.value = ''
 
@@ -75,13 +72,9 @@ const onImageUpload = async () => {
     for (const [key, value] of formData.entries()) {
       console.log(key, value)
     }
-
-
   } catch (error) {
-
     console.error('Upload Error:', error)
     // error.response?.data || error
-
   } finally {
     isUploading.value = false
   }
@@ -93,15 +86,12 @@ onBeforeUnmount(() => {
     URL.revokeObjectURL(imageUrlPreview.value)
   }
 })
-
 </script>
 
 <template>
   <div class="flex-container">
     <form @submit.prevent="onImageUpload">
-
       <div class="ibox-file-photo">
-
         <div class="row">
           <img
             :src="
@@ -122,11 +112,7 @@ onBeforeUnmount(() => {
             hidden
           />
 
-          <button
-            type="button"
-            class="btn btn-sm btn-primary"
-            @click="openFileInput"
-          >
+          <button type="button" class="btn btn-sm btn-primary" @click="openFileInput">
             Choose File
           </button>
         </div>
@@ -136,7 +122,6 @@ onBeforeUnmount(() => {
         </p>
 
         <div class="row" style="margin-top: 50px">
-
           <button
             type="submit"
             class="btn btn-sm btn-success"
@@ -144,11 +129,8 @@ onBeforeUnmount(() => {
           >
             {{ isUploading ? 'Uploading...' : 'Upload' }}
           </button>
-
         </div>
-
       </div>
-
     </form>
   </div>
 </template>

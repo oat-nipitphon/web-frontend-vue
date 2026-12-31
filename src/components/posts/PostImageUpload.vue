@@ -100,7 +100,7 @@ onBeforeUnmount(() => {
         <div
           class="flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 text-blue-600 transition-transform duration-300 hover:scale-110"
         >
-        <img src="https://img.icons8.com/color/1200/add-image.jpg" width="100%">
+          <img src="https://img.icons8.com/color/1200/add-image.jpg" width="100%" />
           <!-- <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
