@@ -14,7 +14,7 @@ defineEmits(["update:modelValue", "blur"]);
 
 <template>
   <div>
-    <label :for="id" class="block mb-2 text-sm font-medium text-gray-900">
+    <label :for="id" class="block mb-2 text-sm font-bold text-gray-900">
       {{ label }}
     </label>
     <textarea

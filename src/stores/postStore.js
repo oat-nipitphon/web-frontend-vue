@@ -59,38 +59,55 @@ export const usePostStore = defineStore('postStore', {
       }
     },
 
-    async storePostCreate(formData) {
+    async storePostCreate(form) {
       this.loading = true
       try {
-        const response = await api.post('/posts', {
+        const formData = new FormData()
+        formData.append('title', form.title)
+        formData.append('content', form.content)
+        formData.append('typeId', form.typeId)
+        formData.append('newType', form.newType)
+        if (form.image instanceof File) {
+          formData.append('image', form.image)
+        }
+
+        // for (const [key, value] of formData.entries()) {
+        //   console.log(`${key}:`, value)
+        // }
+        // return
+        const response = await api.post('/post/create', formData, {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('token')}`,
           },
-          data: formData,
         })
 
-        if (response.status === 200) {
+        if (response.status === 201) {
           this.post = response.data.post
+          console.log('storePostCreate ', this.post, response)
           return {
-            success: true,
+            success: response.data.success,
             post: this.post,
+            message: response.data.message,
           }
         }
       } catch (error) {
-        console.error('storePostCreate ', error || error.response?.data?.message)
+        console.error('storePostCreate:', error.response?.data || error.message)
+
         return {
           success: false,
           post: null,
+          message: error.response?.data?.message || 'Unable to create post.',
+          errors: error.response?.data?.errors || null,
         }
       } finally {
         this.loading = false
       }
     },
 
-    async storePostEdit(postId) {
+    async storePostEdit(id) {
       this.loading = true
       try {
-        const response = await api.get(`/edit/${postId}`, {
+        const response = await api.get(`/edit/${id}`, {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('token')}`,
           },

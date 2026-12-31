@@ -1,68 +1,92 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 
-import api from '@/services/api'
-import PostForm from '@/components/posts/PostForm.vue'
+import Swal from 'sweetalert2'
+import PostFormCreate from '@/components/posts/PostFormCreate.vue'
+import BaseInput from '@/components/BaseInput.vue'
+import BaseLabel from '@/components/BaseLabel.vue'
+import BaseTextArea from '@/components/BaseTextArea.vue'
+import BaseSelect from '@/components/BaseSelect.vue'
+import PostImageUpload from '@/components/posts/PostImageUpload.vue'
 
 import { storeToRefs } from 'pinia'
 import { usePostStore } from '@/stores/postStore'
 
-const router = useRouter()
-const postForm = ref(null)
-const loading = ref(false)
-const errorMessage = ref('')
-const successMessage = ref('')
+import DateTimeCard from '@/components/DateTimeCard.vue'
 
 const postStore = usePostStore()
-const { storePostTypes, store } = postStore
+const { storePostTypes, storePostCreate } = postStore
 const { postTypes } = storeToRefs(postStore)
 
+const router = useRouter()
+const loading = ref(false)
+
+const isSelectType = ref(true)
+const isButtonSelect = ref(false)
+const isNewType = ref(false)
+const imageError = ref('')
+
+const formCreate = ref(null)
+const form = reactive({
+  title: '',
+  content: '',
+  typeId: '',
+  newType: null,
+  image: null,
+})
+
+const resetForm = () => {
+  form.title = ''
+  form.content = ''
+  form.typeId = ''
+  form.newType = ''
+  form.image = null
+}
+
+const onSelectType = () => {
+  if (form.typeId === 'new') {
+    isSelectType.value = false
+    isNewType.value = true
+    isButtonSelect.value = true
+    form.typeId = ''
+  } else {
+    form.newType = ''
+  }
+}
+
+const onSelectAgain = () => {
+  isSelectType.value = true
+  isNewType.value = false
+  isButtonSelect.value = false
+}
+
 // ================= CREATE POST ================= //
-const createPost = async (payload) => {
+const onCreate = async (form) => {
   try {
     loading.value = true
 
-    errorMessage.value = ''
-    successMessage.value = ''
-
-    const formData = new FormData()
-
-    formData.append('title', payload.title)
-    formData.append('content', payload.content)
-
-    if (payload.typeId) {
-      formData.append('typeId', payload.typeId)
+    const result = await storePostCreate(form)
+    if (!result?.success) {
+      Swal.fire({
+        title: 'Error',
+        text: result?.message,
+        icon: 'error',
+        showConfirmButton: true,
+      })
+      return
     }
 
-    if (payload.newType) {
-      formData.append('newType', payload.newType)
-    }
-
-    if (payload.image) {
-      formData.append('image', payload.image)
-    }
-
-    const response = await api.post('/posts', formData)
-
-    successMessage.value = response.data.message || 'Create post successfully.'
-
-    postForm.value?.resetForm()
-
-    console.log('Create Post:', response.data)
-
-    // เปลี่ยนหน้าเมื่อสร้างสำเร็จ
-    // router.push({ name: 'posts.index' })
+    Swal.fire({
+      title: 'Success',
+      text: result?.message,
+      icon: 'success',
+      timer: 1500,
+    }).then(() => {
+      router.push({ name: 'home' })
+    })
   } catch (error) {
-    console.error('Create Post Error:', error)
-
-    if (error.response?.status === 422) {
-      const errors = error.response.data.errors || {}
-
-      errorMessage.value = Object.values(errors).flat().join('\n')
-    } else {
-      errorMessage.value = error.response?.data?.message || 'Unable to create post.'
-    }
+    console.error('Create Post Error:', error || error.response.data.errors)
   } finally {
     loading.value = false
   }
@@ -70,58 +94,18 @@ const createPost = async (payload) => {
 
 // ================= CANCEL ================= //
 
-const cancelCreate = () => {
+const onCance = () => {
   router.back()
 }
 
 onMounted(async () => {
   await storePostTypes()
-  console.log('post create view ', postTypes.value)
 })
 </script>
 
 <template>
   <div class="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
     <div class="mx-auto max-w-5xl">
-      <!-- Header -->
-      <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div class="mb-2 flex items-center gap-2 text-sm text-slate-500">
-            <span>Dashboard</span>
-            <span>/</span>
-            <span class="font-medium text-indigo-600">Posts</span>
-            <span>/</span>
-            <span>Create</span>
-          </div>
-
-          <h1 class="text-3xl font-bold tracking-tight text-slate-800">Create New Post</h1>
-
-          <p class="mt-2 text-sm text-slate-500">
-            Share your ideas, stories and experiences with the community.
-          </p>
-        </div>
-
-        <div>
-          <button
-            type="button"
-            @click="cancelCreate"
-            class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-800"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
-            Back
-          </button>
-        </div>
-      </div>
-
       <!-- Main Content -->
       <div
         class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/50"
@@ -151,10 +135,10 @@ onMounted(async () => {
             </div>
 
             <div>
-              <h2 class="text-xl font-bold text-slate-800">Post Information</h2>
+              <h2 class="text-xl font-bold text-slate-800">Create Post</h2>
 
               <p class="mt-1 text-sm text-slate-500">
-                Fill in the details below to create your post.
+                <DateTimeCard />
               </p>
             </div>
           </div>
@@ -163,15 +147,122 @@ onMounted(async () => {
         <!-- Form Content -->
         <div class="px-6 py-8 sm:px-10 sm:py-10">
           <div class="mx-auto max-w-3xl">
-            <PostForm
-              ref="postForm"
+            <!-- <PostFormCreate
+              ref="formCreate"
               :post-types="postTypes"
               :loading="loading"
               :error-message="errorMessage"
               :success-message="successMessage"
-              @submit="createPost"
-              @cancel="cancelCreate"
-            />
+              @submit="onCreate"
+              @cancel="onCance"
+            /> -->
+            <form @submit.prevent="onCreate(form)">
+              <!-- Title -->
+              <div class="mb-3">
+                <BaseInput
+                  id="formTitle"
+                  v-model="form.title"
+                  label="หัวข้อ"
+                  type="text"
+                  placeholder="หัวข้อเรื่อง..."
+                  :disabled="loading"
+                />
+              </div>
+
+              <!-- Content -->
+              <div class="mb-3">
+                <BaseTextArea
+                  id="formContent"
+                  v-model="form.content"
+                  label="เนื้อหา"
+                  placeholder="เขียนบทความ..."
+                  :disabled="loading"
+                ></BaseTextArea>
+              </div>
+
+              <!-- Post Type -->
+              <div class="mb-3">
+                <div class="grid" v-if="isSelectType">
+                  <BaseLabel for-id="labelSeleteType" text="Select type" />
+                  <BaseSelect
+                    id="postTypes"
+                    @change="onSelectType"
+                    v-model="form.typeId"
+                    :options="postTypes"
+                    optionKey="id"
+                    optionLabel="name"
+                    placeholder="Please select a type"
+                  >
+                    <option value="new">add type +</option>
+                  </BaseSelect>
+                </div>
+
+                <div class="grid grid-rows-2" v-if="isNewType">
+                  <div class="grid grid-cols-2">
+                    <div>
+                      <BaseLabel for-id="labelNewType" text="Add type" />
+                    </div>
+                    <div v-if="isButtonSelect" class="flex justify-end mt-auto mb-auto">
+                      <button @click="onSelectAgain" class="btn btn-sm">
+                        <BaseLabel for-id="labelNewType" text="Select type again" />
+                      </button>
+                    </div>
+                  </div>
+                  <BaseInput
+                    id="postNewType"
+                    type="text"
+                    v-model="form.newType"
+                    placeholder="input new type .."
+                  />
+                </div>
+              </div>
+
+              <!-- Image -->
+              <div class="mt-3">
+                <BaseLabel class="mb-3" for-id="postImage" text="Image Preview" />
+                <PostImageUpload
+                  class="mt-3"
+                  v-model="form.image"
+                  :max-size="2"
+                  @error="imageError = $event"
+                />
+
+                <small v-if="imageError" class="text-danger">
+                  {{ imageError }}
+                </small>
+                <!-- <BaseFileImageUpload /> -->
+              </div>
+
+              <!-- Error -->
+              <!-- <div v-if="errorMessage" class="alert alert-danger">
+      {{ errorMessage }}
+    </div> -->
+
+              <!-- Success -->
+              <!-- <div v-if="successMessage" class="alert alert-success">
+      {{ successMessage }}
+    </div> -->
+
+              <!-- Actions -->
+              <div class="grid grid-cols-2 mt-5">
+                <button
+                  type="submit"
+                  class="w-1/2 m-auto px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-medium shadow-sm hover:bg-blue-700 active:scale-95 transition-all duration-200"
+                  :disabled="loading"
+                >
+                  {{ loading ? 'Saving...' : 'Save' }}
+                </button>
+
+                <button
+                  type="button"
+                  class="w-1/2 m-auto px-5 py-2.5 rounded-xl bg-red-600 text-white text-sm font-medium shadow-sm hover:bg-red-700 active:scale-95 transition-all duration-200"
+                  :disabled="loading"
+                  @click="onCance"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
           </div>
         </div>
 

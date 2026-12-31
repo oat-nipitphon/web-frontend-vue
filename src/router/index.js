@@ -32,17 +32,17 @@ const router = createRouter({
         {
           path: 'post/create',
           name: 'post.create',
-          component: PostCreateView
+          component: PostCreateView,
         },
         {
           path: 'post/edit/:id',
           name: 'post.edit',
-          component: PostEditView
+          component: PostEditView,
         },
         {
           path: 'post/detail/:id',
           name: 'post.detail',
-          component: PostDetailView
+          component: PostDetailView,
         },
       ],
     },
