@@ -1,11 +1,11 @@
 <script setup>
-import { onMounted, ref, reactive } from 'vue'
+import { onMounted, ref, reactive, watch } from 'vue'
 import { useRouter, useRoute, RouterLink } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { usePostStore } from '@/stores/postStore'
 
 import Swal from 'sweetalert2'
-import PostFormCreate from '@/components/posts/PostFormCreate.vue'
+import FileImageUploadCover from '@/components/posts/FileImageUploadCover.vue'
 import BaseInput from '@/components/BaseInput.vue'
 import BaseLabel from '@/components/BaseLabel.vue'
 import BaseTextArea from '@/components/BaseTextArea.vue'
@@ -20,30 +20,16 @@ const loading = ref(false)
 const postStore = usePostStore()
 const { storePostTypes, storePostEdit, storePostUpdate } = postStore
 const { postTypes } = storeToRefs(postStore)
-const formPostEdit = ref(null)
 
 const isSelectType = ref(true)
 const isButtonSelect = ref(false)
 const isNewType = ref(false)
+
 const imageError = ref('')
+const imagePreviewUrl = ref(null)
+const imageFile = ref(null)
 
-const onSelectType = () => {
-  if (form.typeId === 'new') {
-    isSelectType.value = false
-    isNewType.value = true
-    isButtonSelect.value = true
-    form.typeId = ''
-  } else {
-    form.newType = ''
-  }
-}
-
-const onSelectAgain = () => {
-  isSelectType.value = true
-  isNewType.value = false
-  isButtonSelect.value = false
-}
-
+const formPostEdit = ref(null)
 const form = reactive({
   id: '',
   title: '',
@@ -53,13 +39,6 @@ const form = reactive({
   newType: '',
   image: null,
 })
-
-const resetForm = () => {
- 
-
-  console.log('Post Edit View Function Reset Form ')
-  return
-}
 
 const onUpdate = async () => {
   try {
@@ -76,21 +55,42 @@ const onUpdate = async () => {
     })
 
     if (!swalFire.isConfirmed) return
-    const result = await storePostUpdate(form)
 
-    if (!result.sccess) {
-      Swal.fire('False!', 'Failed to update post', 'error').then(() => {
-        Swal.close
-        return false
-      })
+    const formData = new FormData()
+
+    formData.append('id', form.id)
+    formData.append('title', form.title)
+    formData.append('content', form.content)
+    formData.append('typeId', form.typeId)
+    formData.append('newType', form.newType)
+
+    if (!imageFile.value) {
+      formData.append('imageFile', formPostEdit.value.post?.postImage)
+      console.log('formData append ', formPostEdit.value.post?.postImage)
+    } else {
+      formData.append('imageFile', imageFile.value)
     }
 
-    Swal.fire('Success.', 'The post has been successfully updated.', 'success').then(() => {
-      Swal.close
+    formData.append("_method", "PUT")
+
+    for (const [key, value] of formData.entries()) {
+      console.log(`${key} :: `, value)
+    }
+    const result = await storePostUpdate(formData)
+
+    if (!result.success) {
+      console.log('update post false ', result?.error)
+      return 
+    }
+    Swal.fire({
+      title: 'Success',
+      icon: 'success',
+      showConfirmButton: true,
+    }).then((isConfirmed) => {
+      if (!isConfirmed) return
       router.push({
-        name: 'home',
+        name: 'home'
       })
-      return true
     })
   } catch (error) {
     console.error('Post Edit View Function onUpdate ', error)
@@ -100,22 +100,60 @@ const onUpdate = async () => {
 }
 
 onMounted(async () => {
+
+  // ====== Get Post Types =========
   await storePostTypes()
 
+  // ====== Get Post Edit And Post map data ===========
   formPostEdit.value = await storePostEdit(route.params.id)
-
-  if (formPostEdit.value) {
-  form.id = formPostEdit.value?.post?.id
-  form.title = formPostEdit.value?.post?.title
-  form.content = formPostEdit.value?.post?.content
-  form.typeId = formPostEdit.value?.post?.postTypes?.id
-  form.typeName = formPostEdit.value?.post?.postTypes?.name
-
-  if (formPostEdit.value?.post?.postImage.imageData) {
-    form.image = formPostEdit.value?.post?.postImage.imageData
-  }
-  }
+  onPostMapData(formPostEdit.value.post)
+  
 })
+
+function onPostMapData (post) {
+  try {
+    if (!post) {
+      Swal.fire('onPostMapData', 'Post not found.', 'warning')
+    }
+    form.id = post?.id
+    form.title = post?.title
+    form.content = post?.content
+    form.newType = ""
+    form.typeId = post?.postType?.id
+    form.typeName = post?.postType?.name
+    
+    if (!post?.postImage?.imageData) {
+      Swal.fire('onPostMapData', 'post image data not found.', 'error')
+    }
+    
+    imagePreviewUrl.value = `data:image/png;base64,${post?.postImage?.imageData}`
+
+  } catch (error) {
+    console.error('onPostMapData Error :: ', error)
+  }
+}
+
+watch(imageFile, (newFile) => {
+  if (!newFile) return
+  if (!newFile instanceof File) return
+  const reader = new FileReader()
+  reader.onload = (e) => {
+    imagePreviewUrl.value = e.target.result
+  }
+  reader.readAsDataURL(newFile)
+})
+
+const onSelectType = () => {
+  if (form.typeId !== "addType") return
+  isSelectType.value = false
+  isNewType.value = true
+  isButtonSelect.value = true
+}
+const onSelectAgain = () => {
+  isSelectType.value = true
+  isNewType.value = false
+  isButtonSelect.value = false
+}
 
 </script>
 <template>
@@ -197,9 +235,9 @@ onMounted(async () => {
                     :options="postTypes"
                     optionKey="id"
                     optionLabel="name"
-                    placeholder="Please select a type"
+                    placeholder="--- Select type post ---"
                   >
-                    <option value="new">add type +</option>
+                    <option value="addType">Add type post.</option>
                   </BaseSelect>
                 </div>
 
@@ -226,7 +264,7 @@ onMounted(async () => {
               <!-- Image -->
               <div class="mt-3">
                 <BaseLabel class="mb-3" for-id="postImage" text="Image Preview" />
-                <PostImageUpload
+                <!-- <PostImageUpload
                   class="mt-3"
                   v-model="form.image"
                   :max-size="2"
@@ -235,8 +273,8 @@ onMounted(async () => {
 
                 <small v-if="imageError" class="text-danger">
                   {{ imageError }}
-                </small>
-              
+                </small> -->
+                <FileImageUploadCover label="Upload Image" input-id="cover-upload" :initial-image="imagePreviewUrl" @update:file="imageFile = $event"/>
               </div>
 
               <!-- Actions -->

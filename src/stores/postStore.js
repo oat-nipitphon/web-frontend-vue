@@ -132,33 +132,28 @@ export const usePostStore = defineStore('postStore', {
       }
     },
 
-    async storePostUpdate(form) {
+    async storePostUpdate(formData) {
       try {
-       const formData = new FormData()
-       formData.append('id' , form.id)
-        formData.append('title', form.title)
-        formData.append('content', form.content)
-        formData.append('typeId', form.typeId)
-        formData.append('newType', form.newType)
-        if (form.image instanceof File) {
-          formData.append('image', form.image)
-        }
-        const response = await api.post(`/post/update/${form.id}`, formData, {
+        const response = await api.post(`/post/update`, formData, {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('token')}`,
           },
         })
-        if (response.status === 201) {
+        if (response.status === 200) {
           this.post = response.data.post
           console.log('success', this.post)
           return {
             success: true,
-            post: this.post
+            post: this.post,
           }
         }
       } catch (error) {
         console.error('store update post error ', error)
-        return false
+        return {
+          success: false,
+          post: null,
+          error: error.response?.data?.message
+        }
       } finally {
         this.loading = false
       }

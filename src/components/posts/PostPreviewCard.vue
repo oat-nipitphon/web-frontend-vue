@@ -6,8 +6,9 @@ const props = defineProps({
     required: true,
   },
   userId: {
-    type: Object,
+    type: Number,
     required: true,
+    default: null
   },
 })
 const formatDateTime = {
@@ -71,23 +72,8 @@ const formatDateTime = {
             }"
             type="button"
             class="absolute top-3 right-3 z-10 flex items-center justify-center w-9 h-9 rounded-full hover:scale-110 active:scale-95 transition-all duration-200"
-            <!-- 
-            title="Remove image"
-            aria-label="Remove image"
-            @click.stop="removeImage" 
-            -->
           >
           <img src="https://cdn-icons-png.flaticon.com/128/10747/10747218.png" alt="ButtonEditPost">
-            <!-- <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke-width="2"
-              stroke="currentColor"
-              class="w-5 h-5"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-            </svg> -->
           </RouterLink>
         </p>
         <h3 class="mt-1 text-lg font-semibold text-gray-900">
