@@ -152,7 +152,32 @@ export const usePostStore = defineStore('postStore', {
         return {
           success: false,
           post: null,
-          error: error.response?.data?.message
+          error: error.response?.data?.message,
+        }
+      } finally {
+        this.loading = false
+      }
+    },
+
+    async storePostDelete(id) {
+      try {
+        this.loading = true
+        const response = await api.delete(`/post/delete/${id}`, {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('token')}`,
+          },
+        })
+        if (response.status === 200) {
+          this.posts = this.posts.filter((post) => post.id !== id)
+          return {
+            success: true,
+          }
+        }
+      } catch (error) {
+        console.error(error.response?.data?.message)
+        return {
+          success: false,
+          error: error.repsonse?.data?.message,
         }
       } finally {
         this.loading = false
