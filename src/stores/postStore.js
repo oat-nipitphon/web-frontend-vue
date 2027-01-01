@@ -107,7 +107,7 @@ export const usePostStore = defineStore('postStore', {
     async storePostEdit(id) {
       this.loading = true
       try {
-        const response = await api.get(`/edit/${id}`, {
+        const response = await api.get(`/post/edit/${id}`, {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('token')}`,
           },
@@ -132,20 +132,29 @@ export const usePostStore = defineStore('postStore', {
       }
     },
 
-    async storeUpdatePost(payload) {
-      this.loading = true
+    async storePostUpdate(form) {
       try {
-        const response = await api.post(`/update/${postId}`, {
+       const formData = new FormData()
+       formData.append('id' , form.id)
+        formData.append('title', form.title)
+        formData.append('content', form.content)
+        formData.append('typeId', form.typeId)
+        formData.append('newType', form.newType)
+        if (form.image instanceof File) {
+          formData.append('image', form.image)
+        }
+        const response = await api.post(`/post/update/${form.id}`, formData, {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('token')}`,
           },
-          data: payload,
         })
-        const resData = response.data
         if (response.status === 201) {
-          this.post = resData.post
+          this.post = response.data.post
           console.log('success', this.post)
-          return true
+          return {
+            success: true,
+            post: this.post
+          }
         }
       } catch (error) {
         console.error('store update post error ', error)

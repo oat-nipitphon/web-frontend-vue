@@ -1,6 +1,8 @@
 <script setup>
 import { onMounted, ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
+import { storeToRefs } from 'pinia'
+import { usePostStore } from '@/stores/postStore'
 
 import Swal from 'sweetalert2'
 import PostFormCreate from '@/components/posts/PostFormCreate.vue'
@@ -9,10 +11,6 @@ import BaseLabel from '@/components/BaseLabel.vue'
 import BaseTextArea from '@/components/BaseTextArea.vue'
 import BaseSelect from '@/components/BaseSelect.vue'
 import PostImageUpload from '@/components/posts/PostImageUpload.vue'
-
-import { storeToRefs } from 'pinia'
-import { usePostStore } from '@/stores/postStore'
-
 import DateTimeCard from '@/components/DateTimeCard.vue'
 
 const postStore = usePostStore()
